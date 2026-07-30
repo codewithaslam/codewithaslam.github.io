@@ -230,7 +230,8 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
   position:relative; min-height:100vh; display:flex; align-items:center;
   padding-top:var(--nav-h); overflow:hidden;
 }
-#neuralCanvas{ position:absolute; inset:0; width:100%; height:100%; opacity:.55; }
+.site-bg{ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+#neuralCanvas{ position:fixed; inset:0; width:100vw; height:100vh; opacity:.5; }
 .hero-blob{
   position:absolute; border-radius:50%; filter:blur(90px); z-index:0; opacity:.35;
   animation: blobFloat 16s ease-in-out infinite;
@@ -308,7 +309,7 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
    SHARED COMPONENTS
    ============================================ */
 .section{ position:relative; padding:130px 0; }
-.section-alt{ background: var(--bg-2); }
+.section-alt{ background: color-mix(in srgb, var(--bg-2) 82%, transparent); backdrop-filter: blur(30px); }
 .section-head{ max-width:640px; margin-bottom:64px; }
 .eyebrow-tag{
   display:inline-flex; align-items:center; gap:8px; font-family:var(--font-accent); font-size:12.5px;
@@ -570,6 +571,13 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
 .gh-contrib h4 i{ color:var(--accent); }
 .gh-contrib-wrap{ min-width:640px; background:#ffffff; border-radius:14px; padding:20px; }
 .gh-contrib-wrap img{ width:100%; display:block; }
+.lc-heatmap-wrap{ background:var(--surface-glass-strong); border:1px solid var(--border); }
+.lc-logo{
+  width:84px; height:84px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:30px; color:#fff;
+  background:linear-gradient(135deg,#FFA116,#B3760C);
+  border:2px solid var(--border-strong);
+}
 
 .gh-langs{ padding:28px 30px; border-radius:var(--radius-md); margin-bottom:50px; }
 .gh-langs h4{ font-size:14px; margin-bottom:18px; display:flex; align-items:center; gap:8px; color:var(--text); }
@@ -651,7 +659,7 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
 /* ============================================
    FOOTER
    ============================================ */
-.footer{ background:var(--bg-2); border-top:1px solid var(--border); padding-top:80px; }
+.footer{ background: color-mix(in srgb, var(--bg-2) 85%, transparent); backdrop-filter: blur(30px); border-top:1px solid var(--border); padding-top:80px; }
 .footer-inner{ display:grid; grid-template-columns:1.4fr 2fr; gap:60px; padding-bottom:50px; }
 .footer-brand p{ margin-top:16px; color:var(--text-dim); font-size:14px; max-width:320px; }
 .footer-links{ display:grid; grid-template-columns:repeat(3,1fr); gap:30px; }
@@ -685,6 +693,15 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
 </style>
 </head>
 <body class="lock">
+
+<!-- ============================================
+     SITE-WIDE ANIMATED BACKGROUND
+     ============================================ -->
+<div class="site-bg">
+  <canvas id="neuralCanvas"></canvas>
+  <div class="hero-blob blob-1"></div>
+  <div class="hero-blob blob-2"></div>
+</div>
 
 <!-- ============================================
      LOADING SCREEN
@@ -725,6 +742,7 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
       <a href="#skills" data-nav>Skills</a>
       <a href="#projects" data-nav>Projects</a>
       <a href="#github" data-nav>GitHub</a>
+      <a href="#leetcode" data-nav>LeetCode</a>
       <a href="#contact" data-nav>Contact</a>
     </nav>
     <div class="nav-actions">
@@ -743,9 +761,6 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
      HERO
      ============================================ -->
 <section id="hero" class="hero">
-  <canvas id="neuralCanvas"></canvas>
-  <div class="hero-blob blob-1"></div>
-  <div class="hero-blob blob-2"></div>
   <div class="container hero-inner">
     <div class="hero-content" data-reveal>
       <div class="hero-eyebrow">
@@ -767,7 +782,7 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
       <div class="hero-stats">
         <div class="hstat"><span class="hstat-num" data-count="9.11" data-decimals="2">0</span><span class="hstat-label">CGPA</span></div>
         <div class="hstat"><span class="hstat-num" data-count="7">0</span><span class="hstat-label">Major Projects</span></div>
-        <div class="hstat"><span class="hstat-num" data-count="2">0</span><span class="hstat-label">Hackathon Wins</span></div>
+        <div class="hstat"><span class="hstat-num" data-count="1">0</span><span class="hstat-label">Hackathon Win</span></div>
         <div class="hstat"><span class="hstat-num" data-count="300" data-plus="+">0</span><span class="hstat-label">Students Mentored</span></div>
       </div>
     </div>
@@ -1149,6 +1164,48 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
 </section>
 
 <!-- ============================================
+     LEETCODE (LIVE)
+     ============================================ -->
+<section id="leetcode" class="section leetcode-section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow-tag">LeetCode</div>
+      <h2 class="section-title">Problem solving on LeetCode</h2>
+      <p class="section-desc">Live stats pulled from my LeetCode profile.</p>
+    </div>
+
+    <div class="gh-profile glass-card" data-reveal>
+      <div class="lc-logo"><i class="fa-solid fa-code"></i></div>
+      <div class="gh-info">
+        <h3>Muhammad Aslam Shanavas</h3>
+        <p class="gh-bio" id="lcStatus">Loading LeetCode profile…</p>
+        <a href="https://leetcode.com/u/Aslmxx/" target="_blank" rel="noopener" class="gh-username"><i class="fa-solid fa-code"></i> @Aslmxx</a>
+      </div>
+      <a href="https://leetcode.com/u/Aslmxx/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Visit Profile <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+    </div>
+
+    <div class="gh-stats-grid">
+      <div class="gh-stat glass-card" data-reveal="scale"><i class="fa-solid fa-check-double"></i><span class="gh-num" id="lcSolved">0</span><span class="gh-label">Problems Solved</span></div>
+      <div class="gh-stat glass-card" data-reveal="scale"><i class="fa-solid fa-signal"></i><span class="gh-num" id="lcRanking">—</span><span class="gh-label">Global Ranking</span></div>
+      <div class="gh-stat glass-card" data-reveal="scale"><i class="fa-solid fa-fire"></i><span class="gh-num" id="lcAcceptance">—</span><span class="gh-label">Acceptance Rate</span></div>
+      <div class="gh-stat glass-card" data-reveal="scale"><i class="fa-solid fa-star"></i><span class="gh-num" id="lcContest">—</span><span class="gh-label">Contest Rating</span></div>
+    </div>
+
+    <div class="gh-langs glass-card" data-reveal>
+      <h4><i class="fa-solid fa-layer-group"></i> Difficulty Breakdown</h4>
+      <div id="lcDifficultyBars" class="gh-lang-bars"><span class="gh-loading">Fetching problem data…</span></div>
+    </div>
+
+    <div class="gh-contrib glass-card" data-reveal>
+      <h4><i class="fa-solid fa-chart-simple"></i> Submission Activity</h4>
+      <div class="gh-contrib-wrap lc-heatmap-wrap">
+        <img id="lcHeatmapImg" src="https://leetcard.jacoblin.cool/Aslmxx?theme=dark&ext=heatmap&font=Space%20Grotesk" alt="LeetCode submission heatmap for Aslmxx" loading="lazy" onerror="this.parentElement.innerHTML='<span class=&quot;gh-loading&quot;>Heatmap temporarily unavailable — view live on LeetCode.</span>'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
      RECOGNITION / TESTIMONIALS
      ============================================ -->
 <section id="testimonials" class="section testimonials">
@@ -1167,7 +1224,7 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
       <div class="rec-card glass-card" data-reveal="scale">
         <i class="fa-solid fa-quote-left"></i>
         <p>Took <strong>1st place at HackSUS Hackathon</strong> and participated in <strong>CINEHACK.AI</strong>, building AI applications under time pressure with real teams.</p>
-        <span class="rec-src">Hackathon Wins · 2025</span>
+        <span class="rec-src">Hackathon Win · 2025</span>
       </div>
       <div class="rec-card glass-card add-testimonial" data-reveal="scale">
         <i class="fa-solid fa-hand-holding-heart"></i>
@@ -1491,8 +1548,8 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
   let W,H, particles=[];
   const PCOUNT = window.innerWidth<700 ? 34 : 70;
   function resizeCanvas(){
-    W = canvas.width = canvas.offsetWidth;
-    H = canvas.height = canvas.offsetHeight;
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
   }
   function initParticles(){
     particles = Array.from({length:PCOUNT}, ()=>({
@@ -1501,11 +1558,10 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
     }));
   }
   let mouseX=-9999, mouseY=-9999;
-  canvas.addEventListener('mousemove', e=>{
-    const r = canvas.getBoundingClientRect();
-    mouseX = e.clientX - r.left; mouseY = e.clientY - r.top;
+  window.addEventListener('mousemove', e=>{
+    mouseX = e.clientX; mouseY = e.clientY;
   });
-  canvas.addEventListener('mouseleave', ()=>{ mouseX=-9999; mouseY=-9999; });
+  document.addEventListener('mouseleave', ()=>{ mouseX=-9999; mouseY=-9999; });
   function getAccentColor(){
     return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#38BDF8';
   }
@@ -1775,17 +1831,114 @@ html[data-theme="light"] .toggle-thumb{ transform:translateX(26px); }
   }
   loadGitHub();
 
-  /* ---------- Contact form (mailto fallback, no backend) ---------- */
+  /* ============================================================
+     LEETCODE LIVE DATA
+     ============================================================ */
+  const LC_USER = 'Aslmxx';
+  async function loadLeetCode(){
+    try{
+      const res = await fetch(`https://alfa-leetcode-api.onrender.com/${LC_USER}/solved`);
+      if(!res.ok) throw new Error('leetcode solved fetch failed');
+      const data = await res.json();
+
+      const total = data.solvedProblem ?? ((data.easySolved||0)+(data.mediumSolved||0)+(data.hardSolved||0));
+      animateNum('lcSolved', total || 0);
+      document.getElementById('lcStatus').textContent = "Actively solving DSA problems on LeetCode.";
+
+      const easy = data.easySolved||0, medium = data.mediumSolved||0, hard = data.hardSolved||0;
+      const easyTotal = data.totalEasy||0, medTotal = data.totalMedium||0, hardTotal = data.totalHard||0;
+      const rows = [
+        {label:'Easy', solved:easy, total:easyTotal, color:'#34D399'},
+        {label:'Medium', solved:medium, total:medTotal, color:'#FBBF24'},
+        {label:'Hard', solved:hard, total:hardTotal, color:'#F87171'}
+      ];
+      document.getElementById('lcDifficultyBars').innerHTML = rows.map(r=>{
+        const pct = r.total ? Math.round((r.solved/r.total)*100) : 0;
+        return `<div class="lang-row">
+          <span class="lang-name">${r.label}</span>
+          <div class="lang-track"><div class="lang-fill" style="width:0%;background:${r.color}" data-w="${pct}"></div></div>
+          <span class="lang-pct">${r.solved}${r.total ? '/'+r.total : ''}</span>
+        </div>`;
+      }).join('');
+      setTimeout(()=>{
+        document.querySelectorAll('#lcDifficultyBars .lang-fill').forEach(f=> f.style.width = f.getAttribute('data-w')+'%');
+      }, 200);
+
+      try{
+        const profRes = await fetch(`https://alfa-leetcode-api.onrender.com/${LC_USER}`);
+        if(profRes.ok){
+          const prof = await profRes.json();
+          if(prof.ranking) document.getElementById('lcRanking').textContent = '#'+Number(prof.ranking).toLocaleString();
+        }
+      }catch(e){ /* ranking is a nice-to-have; ignore failure */ }
+
+      try{
+        const contestRes = await fetch(`https://alfa-leetcode-api.onrender.com/${LC_USER}/contest`);
+        if(contestRes.ok){
+          const contest = await contestRes.json();
+          if(contest.contestRating) document.getElementById('lcContest').textContent = Math.round(contest.contestRating);
+        }
+      }catch(e){ /* contest rating optional */ }
+
+      if(data.acceptanceRate){
+        document.getElementById('lcAcceptance').textContent = Math.round(data.acceptanceRate)+'%';
+      } else if(Array.isArray(data.acSubmissionNum) && Array.isArray(data.totalSubmissionNum)){
+        const acAll = data.acSubmissionNum.find(x=>x.difficulty==='All');
+        const totAll = data.totalSubmissionNum.find(x=>x.difficulty==='All');
+        if(acAll && totAll && totAll.submissions){
+          document.getElementById('lcAcceptance').textContent = Math.round((acAll.submissions/totAll.submissions)*100)+'%';
+        }
+      }
+    }catch(err){
+      document.getElementById('lcStatus').textContent = "Live LeetCode data couldn't be loaded right now — visit the profile directly.";
+      document.getElementById('lcDifficultyBars').innerHTML = '<span class="gh-loading">Problem data unavailable. Please check the LeetCode profile link above.</span>';
+    }
+  }
+  loadLeetCode();
+
+  /* ---------- Contact form: delivers straight to inbox via FormSubmit (no backend needed) ---------- */
   const form = document.getElementById('contactForm');
   const formNote = document.getElementById('formNote');
-  form.addEventListener('submit', (e)=>{
+  const formBtnText = document.getElementById('formBtnText');
+  form.addEventListener('submit', async (e)=>{
     e.preventDefault();
     const data = new FormData(form);
-    const name = data.get('name'), email = data.get('email'), subject = data.get('subject') || 'Portfolio inquiry', message = data.get('message');
-    const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
-    const mailto = `mailto:muhammadaslamshanavas@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
-    window.location.href = mailto;
-    formNote.textContent = "Opening your email client to send this message…";
+    const name = data.get('name'), email = data.get('email'), subject = data.get('subject') || 'New message from portfolio', message = data.get('message');
+
+    formBtnText.textContent = 'Sending…';
+    formNote.style.color = 'var(--text-dim)';
+    formNote.textContent = 'Sending your message…';
+
+    try{
+      const payload = new FormData();
+      payload.append('name', name);
+      payload.append('email', email);
+      payload.append('subject', subject);
+      payload.append('message', message);
+      payload.append('_subject', `Portfolio: ${subject}`);
+      payload.append('_captcha', 'false');
+      payload.append('_template', 'table');
+
+      const res = await fetch('https://formsubmit.co/ajax/muhammadaslamshanavas@gmail.com', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: payload
+      });
+      if(!res.ok) throw new Error('FormSubmit request failed');
+
+      formBtnText.textContent = 'Message Sent';
+      formNote.style.color = 'var(--success)';
+      formNote.textContent = "Sent straight to my inbox — I'll get back to you soon!";
+      form.reset();
+      setTimeout(()=>{ formBtnText.textContent = 'Send Message'; }, 3000);
+    }catch(err){
+      // Fallback: open the visitor's email client pre-filled, so the message still gets through
+      const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+      window.location.href = `mailto:muhammadaslamshanavas@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+      formBtnText.textContent = 'Send Message';
+      formNote.style.color = 'var(--warn)';
+      formNote.textContent = "Couldn't send directly — opening your email app instead.";
+    }
   });
 
   /* ---------- Footer year ---------- */
